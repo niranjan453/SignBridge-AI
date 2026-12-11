@@ -2,6 +2,8 @@
 
 FastAPI backend for the SignBridge AI Indian Sign Language communication project. All five translation modes accept guest requests and run with replaceable mock adapters. The speech mock returns a short silent WAV, recognition returns fixed sample text, and the sign representation returns uppercase word tokens.
 
+The FastAPI app, migrations, tests, and Docker configuration live in `backend/`. Run the backend commands below from that directory.
+
 ## Docker Setup — PostgreSQL & FastAPI Backend
 
 ### Prerequisites
@@ -14,11 +16,11 @@ Install Git and Docker Desktop (Windows or macOS), or Docker Engine with the Com
 
    ```sh
    git clone https://github.com/niranjan453/SignBridge-AI.git
-   cd SignBridge-AI
+   cd SignBridge-AI/backend
    ```
 
-2. Copy `.env.example` to `.env` using `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` on macOS/Linux. Keep existing values if you already have a configured local database. Add the new settings from the template as needed.
-3. Generate two distinct random values. Use the first for `POSTGRES_PASSWORD` and the second for `JWT_SECRET`. Keep the password URL-safe, as produced by this command.
+2. If you have a repository-root `.env` from the previous layout, move it into `backend/` and keep its existing values. Otherwise create `.env` from `.env.example` using `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` on macOS/Linux.
+3. If you are setting up fresh credentials, generate two distinct random values. Use the first for `POSTGRES_PASSWORD` and the second for `JWT_SECRET`. Keep the password URL-safe, as produced by this command.
 
    ```sh
    docker run --rm python:3.12-slim python -c "import secrets; print(secrets.token_urlsafe(32)); print(secrets.token_urlsafe(48))"
@@ -77,7 +79,7 @@ docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 
 At the `psql` prompt, run `\dt` to list tables. Expect `users`, `user_settings`, `translations`, `translation_feedback`, and `alembic_version`. Run `\q` to exit. Use `docker compose exec backend alembic current` to check the migration revision.
 
-To restart both development services in dependency order, run `docker compose stop db backend` followed by `docker compose up -d --wait db backend`. Use `docker compose stop` to stop the stack while retaining the containers, or `docker compose --profile test down` to remove containers and networks while retaining development data. The named `postgres_data` volume survives both stopping and recreating containers.
+To restart both development services in dependency order, run `docker compose stop db backend` followed by `docker compose up -d --wait db backend`. Use `docker compose stop` to stop the stack while retaining the containers, or `docker compose --profile test down` to remove containers and networks while retaining development data. The named `postgres_data` volume survives both stopping and recreating containers. The default Compose project name remains `signbridge-ai` so the default volume is reused. If you previously used a custom project name, keep passing the same `-p` value.
 
 **A volume reset permanently deletes this Compose project's development database.** Before resetting, confirm the project with `docker compose ls`, back up data you need, and agree the reset with teammates if data is shared. For an intentional local reset only, run `docker compose --profile test down --volumes`, then `docker compose up -d --wait db backend`. PostgreSQL initializes a fresh database and the backend applies migrations.
 
@@ -95,12 +97,14 @@ To restart both development services in dependency order, run `docker compose st
 
 ## Local setup without Docker
 
-Use Python 3.11 or newer and create a PostgreSQL database named `signbridge_db` with a login that owns it. Run these PowerShell commands from the repository root:
+From the repository root, run `cd backend` before creating the virtual environment or running Alembic, Uvicorn, or Pytest.
+
+Use Python 3.11 or newer and create a PostgreSQL database named `signbridge_db` with a login that owns it. Run these PowerShell commands from `backend/`:
 
 ```powershell
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 .venv/Scripts/python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 

@@ -1,3 +1,5 @@
+name: signbridge-ai
+
 x-postgres: &postgres
   image: postgres:17
   healthcheck:
