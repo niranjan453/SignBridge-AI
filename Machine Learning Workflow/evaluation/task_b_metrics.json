@@ -1,0 +1,48 @@
+{
+  "calibration": {
+    "validation_samples": 157,
+    "temperature": 0.855,
+    "uncalibrated": {
+      "accuracy": 0.7389,
+      "ece_10bin": 0.0953,
+      "brier": 0.3948,
+      "nll": 1.1834
+    },
+    "calibrated": {
+      "accuracy": 0.7389,
+      "ece_10bin": 0.0943,
+      "brier": 0.3791,
+      "nll": 1.1676
+    }
+  },
+  "ood_distance_threshold": 1.4431,
+  "ood_benchmarks": {
+    "gaussian_noise_ood": {
+      "distance_auroc": 0.2598,
+      "distance_auprc": 0.3616,
+      "neg_conf_auroc": 0.9456,
+      "neg_conf_auprc": 0.9452,
+      "id_false_rejection_rate": 0.2866,
+      "ood_abstention_rate": 0.9363,
+      "ood_false_acceptance_rate": 0.0637
+    },
+    "temporal_shuffled_ood": {
+      "distance_auroc": 0.5235,
+      "distance_auprc": 0.5044,
+      "neg_conf_auroc": 0.6853,
+      "neg_conf_auprc": 0.7007,
+      "id_false_rejection_rate": 0.2866,
+      "ood_abstention_rate": 0.5223,
+      "ood_false_acceptance_rate": 0.4777
+    },
+    "hand_dropped_ood": {
+      "distance_auroc": 0.8505,
+      "distance_auprc": 0.7299,
+      "neg_conf_auroc": 0.8206,
+      "neg_conf_auprc": 0.8431,
+      "id_false_rejection_rate": 0.2866,
+      "ood_abstention_rate": 1.0,
+      "ood_false_acceptance_rate": 0.0
+    }
+  }
+}

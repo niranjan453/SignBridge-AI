@@ -1,0 +1,603 @@
+{
+  "$defs": {
+    "NonManualAnnotation": {
+      "additionalProperties": false,
+      "properties": {
+        "annotation_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Annotation Id",
+          "type": "string"
+        },
+        "recording_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "facial_expression": {
+          "default": "unannotated",
+          "title": "Facial Expression",
+          "type": "string"
+        },
+        "eyebrow_movement": {
+          "default": "unannotated",
+          "title": "Eyebrow Movement",
+          "type": "string"
+        },
+        "eye_gaze": {
+          "default": "unannotated",
+          "title": "Eye Gaze",
+          "type": "string"
+        },
+        "head_movement": {
+          "default": "unannotated",
+          "title": "Head Movement",
+          "type": "string"
+        },
+        "mouth_patterns": {
+          "default": "unannotated",
+          "title": "Mouth Patterns",
+          "type": "string"
+        },
+        "body_posture": {
+          "default": "unannotated",
+          "title": "Body Posture",
+          "type": "string"
+        },
+        "shoulder_movement": {
+          "default": "unannotated",
+          "title": "Shoulder Movement",
+          "type": "string"
+        },
+        "spatial_references": {
+          "default": "unannotated",
+          "title": "Spatial References",
+          "type": "string"
+        },
+        "verification_status": {
+          "default": "NEEDS_REVIEW",
+          "enum": [
+            "VERIFIED",
+            "PROVISIONAL",
+            "AMBIGUOUS",
+            "UNRECOGNIZABLE",
+            "NOT_VISIBLE",
+            "NOT_APPLICABLE",
+            "NEEDS_REVIEW"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "annotation_id",
+        "recording_id"
+      ],
+      "title": "NonManualAnnotation",
+      "type": "object"
+    },
+    "Participant": {
+      "additionalProperties": false,
+      "properties": {
+        "participant_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Participant Id",
+          "type": "string"
+        },
+        "consent_record_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Consent Record Id",
+          "type": "string"
+        },
+        "consent_status": {
+          "enum": [
+            "ACTIVE",
+            "WITHDRAWN",
+            "EXPIRED",
+            "PENDING"
+          ],
+          "title": "Consent Status",
+          "type": "string"
+        },
+        "consent_timestamp": {
+          "minLength": 1,
+          "title": "Consent Timestamp",
+          "type": "string"
+        },
+        "permitted_research_uses": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Permitted Research Uses",
+          "type": "array"
+        },
+        "permitted_storage_and_retention": {
+          "minLength": 1,
+          "title": "Permitted Storage And Retention",
+          "type": "string"
+        },
+        "withdrawal_status": {
+          "default": false,
+          "title": "Withdrawal Status",
+          "type": "boolean"
+        },
+        "is_adult_verified": {
+          "default": true,
+          "title": "Is Adult Verified",
+          "type": "boolean"
+        },
+        "dominant_hand": {
+          "default": "unknown",
+          "enum": [
+            "left",
+            "right",
+            "ambidextrous",
+            "unknown"
+          ],
+          "title": "Dominant Hand",
+          "type": "string"
+        }
+      },
+      "required": [
+        "participant_id",
+        "consent_record_id",
+        "consent_status",
+        "consent_timestamp",
+        "permitted_research_uses",
+        "permitted_storage_and_retention"
+      ],
+      "title": "Participant",
+      "type": "object"
+    },
+    "Recording": {
+      "additionalProperties": false,
+      "properties": {
+        "recording_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "session_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "file_path": {
+          "minLength": 1,
+          "title": "File Path",
+          "type": "string"
+        },
+        "recording_type": {
+          "enum": [
+            "isolated_sign",
+            "multi_sign_sequence",
+            "continuous_signing",
+            "conversational_signing",
+            "calibration_neutral"
+          ],
+          "title": "Recording Type",
+          "type": "string"
+        },
+        "language_variant": {
+          "default": "ISL-unknown",
+          "title": "Language Variant",
+          "type": "string"
+        },
+        "duration": {
+          "exclusiveMinimum": 0,
+          "title": "Duration",
+          "type": "number"
+        },
+        "frame_count": {
+          "exclusiveMinimum": 0,
+          "title": "Frame Count",
+          "type": "integer"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "frame_rate": {
+          "exclusiveMinimum": 0,
+          "title": "Frame Rate",
+          "type": "number"
+        },
+        "checksum": {
+          "maxLength": 64,
+          "minLength": 64,
+          "title": "Checksum",
+          "type": "string"
+        },
+        "recording_quality_status": {
+          "default": "PROVISIONAL",
+          "enum": [
+            "VERIFIED",
+            "PROVISIONAL",
+            "AMBIGUOUS",
+            "UNRECOGNIZABLE",
+            "NOT_VISIBLE",
+            "NOT_APPLICABLE",
+            "NEEDS_REVIEW"
+          ],
+          "title": "Recording Quality Status",
+          "type": "string"
+        },
+        "annotation_status": {
+          "default": "NEEDS_REVIEW",
+          "enum": [
+            "VERIFIED",
+            "PROVISIONAL",
+            "AMBIGUOUS",
+            "UNRECOGNIZABLE",
+            "NOT_VISIBLE",
+            "NOT_APPLICABLE",
+            "NEEDS_REVIEW"
+          ],
+          "title": "Annotation Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recording_id",
+        "session_id",
+        "file_path",
+        "recording_type",
+        "duration",
+        "frame_count",
+        "width",
+        "height",
+        "frame_rate",
+        "checksum"
+      ],
+      "title": "Recording",
+      "type": "object"
+    },
+    "RecordingSession": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        },
+        "participant_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Participant Id",
+          "type": "string"
+        },
+        "recording_date": {
+          "minLength": 1,
+          "title": "Recording Date",
+          "type": "string"
+        },
+        "recording_environment": {
+          "minLength": 1,
+          "title": "Recording Environment",
+          "type": "string"
+        },
+        "camera_id": {
+          "minLength": 1,
+          "title": "Camera Id",
+          "type": "string"
+        },
+        "camera_position": {
+          "minLength": 1,
+          "title": "Camera Position",
+          "type": "string"
+        },
+        "camera_resolution": {
+          "minLength": 1,
+          "title": "Camera Resolution",
+          "type": "string"
+        },
+        "frame_rate": {
+          "exclusiveMinimum": 0,
+          "title": "Frame Rate",
+          "type": "number"
+        },
+        "lighting_conditions": {
+          "minLength": 1,
+          "title": "Lighting Conditions",
+          "type": "string"
+        },
+        "background_conditions": {
+          "minLength": 1,
+          "title": "Background Conditions",
+          "type": "string"
+        },
+        "recording_device": {
+          "minLength": 1,
+          "title": "Recording Device",
+          "type": "string"
+        },
+        "recording_protocol_version": {
+          "minLength": 1,
+          "title": "Recording Protocol Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "participant_id",
+        "recording_date",
+        "recording_environment",
+        "camera_id",
+        "camera_position",
+        "camera_resolution",
+        "frame_rate",
+        "lighting_conditions",
+        "background_conditions",
+        "recording_device",
+        "recording_protocol_version"
+      ],
+      "title": "RecordingSession",
+      "type": "object"
+    },
+    "SentenceAnnotation": {
+      "additionalProperties": false,
+      "properties": {
+        "sentence_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Sentence Id",
+          "type": "string"
+        },
+        "recording_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "gloss_sequence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Gloss Sequence",
+          "type": "array"
+        },
+        "isl_interpretation": {
+          "default": "unannotated",
+          "title": "Isl Interpretation",
+          "type": "string"
+        },
+        "natural_language_translation": {
+          "default": "unannotated",
+          "title": "Natural Language Translation",
+          "type": "string"
+        },
+        "translation_language": {
+          "default": "en",
+          "title": "Translation Language",
+          "type": "string"
+        },
+        "annotator_id": {
+          "minLength": 1,
+          "title": "Annotator Id",
+          "type": "string"
+        },
+        "verification_status": {
+          "default": "NEEDS_REVIEW",
+          "enum": [
+            "VERIFIED",
+            "PROVISIONAL",
+            "AMBIGUOUS",
+            "UNRECOGNIZABLE",
+            "NOT_VISIBLE",
+            "NOT_APPLICABLE",
+            "NEEDS_REVIEW"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "alternative_interpretations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternative Interpretations",
+          "type": "array"
+        },
+        "ambiguity_notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ambiguity Notes"
+        }
+      },
+      "required": [
+        "sentence_id",
+        "recording_id",
+        "gloss_sequence",
+        "annotator_id"
+      ],
+      "title": "SentenceAnnotation",
+      "type": "object"
+    },
+    "SignGlossAnnotation": {
+      "additionalProperties": false,
+      "properties": {
+        "annotation_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Annotation Id",
+          "type": "string"
+        },
+        "recording_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "gloss_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Gloss Id",
+          "type": "string"
+        },
+        "gloss_text": {
+          "minLength": 1,
+          "title": "Gloss Text",
+          "type": "string"
+        },
+        "normalized_gloss": {
+          "minLength": 1,
+          "title": "Normalized Gloss",
+          "type": "string"
+        },
+        "start_time": {
+          "minimum": 0,
+          "title": "Start Time",
+          "type": "number"
+        },
+        "end_time": {
+          "minimum": 0,
+          "title": "End Time",
+          "type": "number"
+        },
+        "start_frame": {
+          "minimum": 0,
+          "title": "Start Frame",
+          "type": "integer"
+        },
+        "end_frame": {
+          "minimum": 0,
+          "title": "End Frame",
+          "type": "integer"
+        },
+        "annotation_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Annotation Confidence"
+        },
+        "annotator_id": {
+          "minLength": 1,
+          "title": "Annotator Id",
+          "type": "string"
+        },
+        "verification_status": {
+          "default": "PROVISIONAL",
+          "enum": [
+            "VERIFIED",
+            "PROVISIONAL",
+            "AMBIGUOUS",
+            "UNRECOGNIZABLE",
+            "NOT_VISIBLE",
+            "NOT_APPLICABLE",
+            "NEEDS_REVIEW"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        },
+        "disagreement_status": {
+          "default": false,
+          "title": "Disagreement Status",
+          "type": "boolean"
+        },
+        "allows_overlap": {
+          "default": false,
+          "title": "Allows Overlap",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "annotation_id",
+        "recording_id",
+        "gloss_id",
+        "gloss_text",
+        "normalized_gloss",
+        "start_time",
+        "end_time",
+        "start_frame",
+        "end_frame",
+        "annotator_id"
+      ],
+      "title": "SignGlossAnnotation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "is_synthetic": {
+      "default": false,
+      "title": "Is Synthetic",
+      "type": "boolean"
+    },
+    "participants": {
+      "items": {
+        "$ref": "#/$defs/Participant"
+      },
+      "title": "Participants",
+      "type": "array"
+    },
+    "sessions": {
+      "items": {
+        "$ref": "#/$defs/RecordingSession"
+      },
+      "title": "Sessions",
+      "type": "array"
+    },
+    "recordings": {
+      "items": {
+        "$ref": "#/$defs/Recording"
+      },
+      "title": "Recordings",
+      "type": "array"
+    },
+    "gloss_annotations": {
+      "items": {
+        "$ref": "#/$defs/SignGlossAnnotation"
+      },
+      "title": "Gloss Annotations",
+      "type": "array"
+    },
+    "non_manual_annotations": {
+      "items": {
+        "$ref": "#/$defs/NonManualAnnotation"
+      },
+      "title": "Non Manual Annotations",
+      "type": "array"
+    },
+    "sentence_annotations": {
+      "items": {
+        "$ref": "#/$defs/SentenceAnnotation"
+      },
+      "title": "Sentence Annotations",
+      "type": "array"
+    }
+  },
+  "title": "DatasetManifest",
+  "type": "object"
+}
