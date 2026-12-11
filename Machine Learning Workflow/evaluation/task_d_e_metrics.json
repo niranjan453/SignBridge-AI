@@ -1,0 +1,18 @@
+{
+  "task_d": {
+    "lexicon_size": 363,
+    "amrita_prototype_classes": 49,
+    "heldout_eval_size": 30,
+    "heldout_gloss_bleu1": 0.8824,
+    "heldout_gloss_chrf": 0.8321,
+    "demo_mother_cooks_food": "MOTHER FOOD COOK",
+    "rendered_preview_frame_count": 3
+  },
+  "task_e": {
+    "default_asr_status": "asr_unavailable",
+    "injected_asr_status": "completed",
+    "injected_isl_gloss": "WATER WHERE",
+    "injected_non_manual": "wh_question",
+    "end_to_end_latency_ms": 0.101
+  }
+}

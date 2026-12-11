@@ -1,0 +1,9 @@
+{
+  "evaluation_protocol": "concatenated_amrita_validation_with_rest_gaps",
+  "num_sequences": 30,
+  "signs_per_sequence": 3,
+  "gloss_error_rate_ger": 0.3444,
+  "exact_sequence_match_rate": 0.2,
+  "boundary_recall_iou_0_5": 0.6111,
+  "limitation": "Synthetic concatenated Amrita validation sequences; no expert-annotated continuous ISL boundaries available."
+}

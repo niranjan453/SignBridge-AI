@@ -1,0 +1,5 @@
+ablation,channels,params,val_acc,val_macro_f1,zero_recall,train_s
+hand_only,88,20113,0.7134,0.6864,4,19.89
+hand_plus_pose,100,22417,0.758,0.7335,4,21.78
+hand_plus_face,94,21265,0.6688,0.6417,7,21.41
+full_multimodal_106,106,23569,0.7389,0.719,3,23.3

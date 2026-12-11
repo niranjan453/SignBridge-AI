@@ -1,0 +1,14 @@
+{
+  "task17_tcn_checkpoint.npz": {
+    "sha256": "b49a10050ce0fbd17580293787835b9ef10dae1c0d7834424e60fac3f104003b",
+    "size_bytes": 185253
+  },
+  "task_b_calibrator.npz": {
+    "sha256": "a1aba1e2155369f40ee7114d88df2b42779c62e25382873018a3d7b49647a2b9",
+    "size_bytes": 26303
+  },
+  "task_d_sign_prototypes.npz": {
+    "sha256": "f4eda775746a7524846032dfe48ce9db4475fbec3f83de5842d593ac79f04cf0",
+    "size_bytes": 370726
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "dataset": "isl_csltr/sentence_label_mapping.csv",
+  "train_catalogue_size": 72,
+  "heldout_eval_size": 30,
+  "heldout_bleu1": 0.7727,
+  "heldout_chrf": 0.7988,
+  "sample_outputs": [
+    {
+      "gloss": "YOU REPEAT PLEASE",
+      "reference": "can you repeat that please",
+      "hypothesis": "You repeat please.",
+      "method": "linguistic_sov_reconstruction"
+    },
+    {
+      "gloss": "COMB YOU HAIR",
+      "reference": "comb your hair",
+      "hypothesis": "Comb you hair.",
+      "method": "linguistic_sov_reconstruction"
+    },
+    {
+      "gloss": "CONGRATULATIIONS",
+      "reference": "congratulations",
+      "hypothesis": "Congratulatiions.",
+      "method": "linguistic_sov_reconstruction"
+    },
+    {
+      "gloss": "DO NOT WORRY",
+      "reference": "do not worry",
+      "hypothesis": "Do not worry.",
+      "method": "linguistic_sov_reconstruction"
+    },
+    {
+      "gloss": "DO YOU NEED SOMETHING",
+      "reference": "do you need something",
+      "hypothesis": "Do you need something.",
+      "method": "linguistic_sov_reconstruction"
+    },
+    {
+      "gloss": "GO SLEEP",
+      "reference": "go and sleep",
+      "hypothesis": "Go sleep.",
+      "method": "linguistic_sov_reconstruction"
+    },
+    {
+      "gloss": "HOW THINGS",
+      "reference": "how are things",
+      "hypothesis": "How things?",
+      "method": "linguistic_sov_reconstruction"
+    },
+    {
+      "gloss": "HOW I HELP YOU",
+      "reference": "how can i help you",
+      "hypothesis": "How i help you?",
+      "method": "linguistic_sov_reconstruction"
+    }
+  ]
+}
