@@ -1,5 +1,6 @@
 
 "use client";
+import {historyItems} from "@/components/api";
 
 import Link from "next/link";
 import Shell from "@/components/Shell";
@@ -14,26 +15,13 @@ interface HistoryItem {
 
 export default function Dashboard() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [userName, setUserName] = useState("Ayush");
+  const [userName, setUserName] = useState("Guest");
 
   // Load history and profile from localStorage
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    const savedHistory = localStorage.getItem("signbridge-history");
+    historyItems().then(setHistory).catch(()=>setHistory([]))
     const savedProfile = localStorage.getItem("signbridge-profile");
-
-    if (savedHistory) {
-      try {
-        const parsed = JSON.parse(savedHistory);
-
-        if (Array.isArray(parsed)) {
-          setHistory(parsed);
-        }
-      } catch {
-        console.log("Unable to load dashboard history");
-      }
-    }
-
     if (savedProfile) {
       try {
         const profile = JSON.parse(savedProfile);
@@ -144,13 +132,12 @@ export default function Dashboard() {
               <h3>Sign → Text / Speech</h3>
 
               <p>
-                Use your camera to capture a sign sequence
-                and view the recognized result.
+                Upload a recorded sign or start your camera to recognize English text.
               </p>
             </div>
 
             <div className="feature-footer">
-              <span>Start camera</span>
+              <span>Open recognition</span>
               <span className="arrow">→</span>
             </div>
           </Link>
@@ -165,13 +152,12 @@ export default function Dashboard() {
               <h3>Text / Speech → Sign</h3>
 
               <p>
-                Enter a message and view the returned
-                visual sign output.
+                Text-to-sign translation is unavailable. You can still dictate or listen to text.
               </p>
             </div>
 
             <div className="feature-footer">
-              <span>Start translation</span>
+              <span>Open text tools</span>
               <span className="arrow">→</span>
             </div>
           </Link>
@@ -301,7 +287,7 @@ export default function Dashboard() {
                 className="muted"
                 style={{ fontSize: 12, marginTop: 5 }}
               >
-                Frontend demonstration mode
+                SpringBridge AI · local recognition
               </p>
             </div>
 

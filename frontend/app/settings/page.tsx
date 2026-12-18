@@ -1,5 +1,6 @@
 
 "use client";
+import {token,request} from "@/components/api";
 
 import { useEffect, useState } from "react";
 import Shell from "@/components/Shell";
@@ -12,9 +13,13 @@ export default function Settings() {
   const [textSize, setTextSize] = useState("Medium");
   const [saved, setSaved] = useState(false);
 
+  const [saveHistory,setSaveHistory]=useState(true)
+  const [failure,setFailure]=useState("")
   // Load saved settings
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
+    if(token())request('/users/me/settings').then(x=>{setSaveHistory(x.save_history);setLanguage(x.preferred_language==="hi-IN"?"Hindi":"English")}).catch(()=>setFailure("Please sign in again."))
+    if(!token())setSaveHistory(localStorage.getItem("signbridge-guest-history")!=="false")
     const stored = localStorage.getItem("signbridge-settings");
 
     if (stored) {
@@ -34,7 +39,11 @@ export default function Settings() {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Save settings
-  const saveSettings = () => {
+  const saveSettings = async () => {
+    setFailure("")
+    if(token())try{await request('/users/me/settings',{method:'PUT',body:JSON.stringify({save_history:saveHistory,preferred_language:language==='Hindi'?'hi-IN':'en-IN'})})}
+    catch{setFailure('Could not save your account preferences.');return}
+    if(!token())localStorage.setItem('signbridge-guest-history',String(saveHistory))
     const settings = {
       dark,
       notify,
@@ -53,6 +62,7 @@ export default function Settings() {
 
   // Reset settings
   const resetSettings = () => {
+    setSaveHistory(true);
     setDark(false);
     setNotify(true);
     setLanguage("English");
@@ -61,6 +71,8 @@ export default function Settings() {
     setSaved(false);
 
     localStorage.removeItem("signbridge-settings");
+    if(token())request('/users/me/settings',{method:'PUT',body:JSON.stringify({save_history:true,preferred_language:'en-IN'})}).catch(()=>setFailure('Could not reset account preferences.'))
+    else localStorage.removeItem('signbridge-guest-history')
   };
 
   const toggleStyle = {
@@ -73,6 +85,8 @@ export default function Settings() {
         <div className="eyebrow">Preferences</div>
 
         <h1 className="page-title">Settings</h1>
+        <label><input type="checkbox" checked={saveHistory} onChange={e=>{setSaveHistory(e.target.checked);setSaved(false)}}/> Save accepted translations to history</label>
+        {failure&&<p role="alert">{failure}</p>}
 
         <p className="page-subtitle">
           Control how the SignBridge interface behaves.

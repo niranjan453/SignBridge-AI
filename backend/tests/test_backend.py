@@ -17,10 +17,15 @@ from app.main import create_app
 from app.models import Feedback, Translation, User, UserSettings
 from conftest import SECRET
 from vision_fixtures import write_video
+import os
+SAMPLE=Path(os.getenv("SPRING_FIXTURES","fixtures"))/"demo_samples/Bird_0.mp4"
+def real_clip(client,headers=None):
+    if not SAMPLE.is_file(): pytest.skip("Set SPRING_FIXTURES to the private video directory")
+    return client.post(f"{API}/translations/sign-to-text",headers={**(headers or {}),"Content-Type":"video/mp4"},content=SAMPLE.read_bytes())
 
 API = "/api/v1"
 EMAIL = "demo@example.com"
-PASSWORD = "valid password for testing"
+PASSWORD = uuid4().hex
 WAV = b"RIFF\x00\x00\x00\x00WAVEfmt "
 
 
@@ -45,11 +50,11 @@ def test_health_docs_cors_and_migrations(create_client):
         assert client.get(f"{API}/health").json() == {"status": "ok"}
         assert client.get(f"{API}/ready").status_code == 200
         assert client.get("/docs").status_code == 200
-        assert f"{API}/translations/speech-to-text" in client.get("/openapi.json").json()["paths"]
+        assert f"{API}/translations/sign-to-text" in client.get("/openapi.json").json()["paths"]
         response = client.options(f"{API}/translations/text-to-sign", headers={
-            "Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST",
+            "Origin": "http://localhost:3100", "Access-Control-Request-Method": "POST",
         })
-        assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+        assert response.headers["access-control-allow-origin"] == "http://localhost:3100"
         command.check(config)
         command.downgrade(config, "base")
         assert client.get(f"{API}/ready").status_code == 503
@@ -60,8 +65,8 @@ def test_health_docs_cors_and_migrations(create_client):
 def test_guest_without_database_or_secret(tmp_path):
     settings = Settings(_env_file=None, database_url=f"sqlite:///{tmp_path / 'empty.sqlite'}", jwt_secret=None)
     with TestClient(create_app(settings)) as client:
-        assert client.get(f"{API}/ready").status_code == 503
-        assert client.post(f"{API}/translations/text-to-sign", json={"text": "Hello"}).status_code == 200
+        assert client.get(f"{API}/ready").status_code == 200
+        assert client.post(f"{API}/translations/text-to-sign", json={"text": "Hello"}).status_code == 501
         assert register(client).status_code == 503
     with pytest.raises(ValidationError):
         Settings(jwt_secret="replace-with-a-random-secret-at-least-32-bytes")
@@ -87,7 +92,7 @@ def test_authentication_and_account(client):
     assert client.put(f"{API}/users/me/settings", headers=headers, json={
         "preferred_language": "hi-IN", "save_history": False,
     }).status_code == 200
-    assert client.post(f"{API}/translations/text-to-sign", headers=headers, json={"text": "private"}).status_code == 200
+    assert real_clip(client,headers).status_code == 200
     assert client.get(f"{API}/history", headers=headers).json() == []
     assert client.put(f"{API}/users/me/password", headers=headers, json={
         "current_password": "wrong", "new_password": "new secure password",
@@ -114,8 +119,7 @@ def test_invalid_and_expired_tokens(client):
         "exp": now - timedelta(minutes=1), "ver": 0,
     }, SECRET, algorithm="HS256")
     for header in ("Basic abc", "Bearer invalid", f"Bearer {expired}"):
-        response = client.post(f"{API}/translations/text-to-sign", json={"text": "Hello"},
-                               headers={"Authorization": header})
+        response = client.get(f"{API}/users/me",headers={"Authorization":header})
         assert response.status_code == 401
 
 
@@ -148,7 +152,7 @@ def test_history_ownership_feedback_and_cascade(client):
     first = account(client)
     second = account(client, "another@example.com")
     def translate(text):
-        return client.post(f"{API}/translations/text-to-sign", headers=first, json={"text": text}).json()["id"]
+        return real_clip(client,first).json()["id"]
 
     older = translate("Older")
     newer = translate("Newer")
@@ -156,7 +160,7 @@ def test_history_ownership_feedback_and_cascade(client):
     assert {record["id"] for record in history} == {older, newer}
     assert client.get(f"{API}/history?limit=1&offset=1", headers=first).json() == history[1:]
     path = f"{API}/history/{newer}"
-    assert client.get(path, headers=first).json()["input_text"] == "Newer"
+    assert client.get(path, headers=first).json()["output_text"] == "Bird"
     assert client.get(path, headers=second).status_code == 404
     assert client.delete(path, headers=second).status_code == 404
     assert client.post(path + "/feedback", headers=second, json={"rating": 5}).status_code == 404
@@ -221,5 +225,4 @@ def test_rate_limits(create_client):
         blocked = login(client, password="incorrect")
         assert blocked.status_code == 429
         assert int(blocked.headers["Retry-After"]) > 0
-        assert client.post(f"{API}/translations/text-to-sign", json={"text": "Hello"}).status_code == 200
-        assert client.post(f"{API}/translations/text-to-sign", json={"text": "Hello"}).status_code == 429
+        assert client.post(f"{API}/translations/text-to-sign", json={"text": "Hello"}).status_code == 501

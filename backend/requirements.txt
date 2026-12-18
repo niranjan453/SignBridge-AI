@@ -10,6 +10,12 @@ argon2-cffi>=23.1,<26
 pytest>=8.4,<10
 httpx>=0.28,<1
 websockets>=13,<17
-numpy>=2.0,<3
-opencv-python-headless>=4.12,<5
-Pillow>=11.3,<13
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+mediapipe==0.10.21
+protobuf==4.25.9
+Pillow==13.0.0
+scikit-learn==1.10.0
+scipy==1.17.1
+joblib==1.6.0
+torch==2.8.0

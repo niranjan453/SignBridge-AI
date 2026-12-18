@@ -1,19 +1,20 @@
 
 "use client";
+import {request,token} from "@/components/api";
 
 import Shell from "@/components/Shell";
 import { useEffect, useState } from "react";
 
 export default function Profile() {
-  const [name, setName] = useState("Ayush Shrivastava");
-  const [email, setEmail] = useState("ayush@example.com");
+  const [name, setName] = useState("Guest");
+  const [email, setEmail] = useState("");
 
   const [editMode, setEditMode] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
 
-  const [originalName, setOriginalName] = useState("Ayush Shrivastava");
-  const [originalEmail, setOriginalEmail] = useState("ayush@example.com");
+  const [originalName, setOriginalName] = useState("Guest");
+  const [originalEmail, setOriginalEmail] = useState("");
 
   // Load saved profile information
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -41,7 +42,7 @@ export default function Profile() {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Save profile information
-  const saveProfile = () => {
+  const saveProfile = async () => {
     setError("");
     setSaved(false);
 
@@ -62,6 +63,11 @@ export default function Profile() {
       email: email.trim(),
     };
 
+    if(token()){
+      if(email.trim()!==originalEmail){setError("Your account email cannot be changed here.");return}
+      try{await request('/users/me',{method:'PATCH',body:JSON.stringify({name:profile.name})})}
+      catch{setError('Unable to update your profile.');return}
+    }
     localStorage.setItem(
       "signbridge-profile",
       JSON.stringify(profile)

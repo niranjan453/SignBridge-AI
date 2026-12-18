@@ -1,4 +1,5 @@
 "use client";
+import {historyItems,token,request} from "@/components/api";
 
 import { useEffect, useState } from "react";
 import Shell from "@/components/Shell";
@@ -12,98 +13,28 @@ interface HistoryItem {
   time: string;
 }
 
-const defaultHistory: HistoryItem[] = [
-  {
-    id: "demo-1",
-    type: "Sign → Text",
-    result: "HELLO",
-    time: "Today, 7:42 PM",
-  },
-  {
-    id: "demo-2",
-    type: "Text → Sign",
-    result: "Thank you",
-    time: "Today, 6:18 PM",
-  },
-  {
-    id: "demo-3",
-    type: "Sign → Text",
-    result: "GOOD MORNING",
-    time: "Yesterday, 9:15 AM",
-  },
-];
-
 export default function HistoryPage() {
 const [history, setHistory] =
   useState<HistoryItem[]>([]);
 
-  const [loaded, setLoaded] = useState(false);
-
- useEffect(() => {
-  const saved = localStorage.getItem(
-    "signbridge-history"
-  );
-
-  if (saved) {
-    try {
-      const parsed = JSON.parse(
-        saved
-      ) as HistoryItem[];
-
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setHistory(parsed);
-    } catch {
-
-      setHistory(defaultHistory);
-    }
-  } else {
-
-    setHistory(defaultHistory);
+  const [error,setError]=useState("")
+  useEffect(()=>{historyItems().then(setHistory).catch(()=>setError("Could not load history. Please sign in again."))},[])
+  const remove=async(id?:string)=>{
+    try{
+      if(token())await request('/history'+(id?'/'+id:''),{method:'DELETE'})
+      const next=id?history.filter(item=>item.id!==id):[]
+      if(!token())localStorage.setItem("signbridge-history",JSON.stringify(next))
+      setHistory(next)
+    }catch{setError("History could not be updated.")}
   }
-
-  setLoaded(true);
-}, []);
-
-  useEffect(() => {
-    if (!loaded) {
-      return;
-    }
-
-    localStorage.setItem(
-      "signbridge-history",
-      JSON.stringify(history)
-    );
-  }, [history, loaded]);
-
-  const deleteItem = (id: string) => {
-    setHistory((currentHistory) =>
-      currentHistory.filter(
-        (item) => item.id !== id
-      )
-    );
-  };
-
-  const clearHistory = () => {
-    if (history.length === 0) {
-      return;
-    }
-
-    const confirmed = window.confirm(
-      "Are you sure you want to clear your translation history?"
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    setHistory([]);
-  };
+  const deleteItem=(id:string)=>remove(id)
+  const clearHistory=()=>{if(history.length&&window.confirm("Clear translation history?"))void remove()}
 
   return (
     <Shell title="History">
       <div className="page">
 
-        {/* HEADER */}
+        {error&&<p role="alert">{error}</p>}
         <div
           style={{
             display: "flex",

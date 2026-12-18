@@ -166,3 +166,26 @@ __pycache__/
 .test-local/
 /media/
 /uploads/
+
+# Local SpringBridge runtime and private evaluation data
+*.sqlite*
+*.db
+/temp/
+/packages/
+/fixtures/
+/datasets/
+/reports/
+/tests/browser.json
+*.mp4
+*.mov
+*.MOV
+*.avi
+*.pptx
+*.docx
+*.pdf
+*.pt
+*.joblib
+!/ml/models/springbridge_final.pt
+!/ml/greetings/router.pt
+!/ml/greetings/pose.joblib
+!.env.example

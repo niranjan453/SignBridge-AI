@@ -8,97 +8,10 @@ from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
 from app.auth import DB, CurrentUser, OptionalUser
-from app.media import AUDIO_FORMATS, VIDEO_FORMATS, temporary_media
 from app.models import Feedback, Translation, User
-from app.pipeline import run_translation
 from app.schemas import FeedbackIn, HistoryOut, Language, Mode, TextInput, TranslationOut
 
 router = APIRouter(tags=["translations"])
-
-
-def translation_limit(request: Request) -> None:
-    request.app.state.limiter.check(request, "translation", request.app.state.settings.translations_per_minute)
-
-
-def translation_context(db: DB, user: OptionalUser) -> tuple[UUID | None, str]:
-    if user is None:
-        return None, "en-IN"
-    preferences = user.settings
-    context = (user.id if preferences.save_history else None, preferences.preferred_language)
-    db.rollback()
-    return context
-
-
-TranslationContext = Annotated[tuple[UUID | None, str], Depends(translation_context)]
-
-
-def save_result(db: DB, user_id: UUID, result: TranslationOut, text: str | None) -> None:
-    db.add(Translation(
-        id=result.id, user_id=user_id, mode=result.mode.value, status=result.status,
-        model_version=result.model_version, is_mock=result.is_mock,
-        input_text=text, output_text=result.output_text,
-    ))
-    try:
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        if db.get(User, user_id) is not None:
-            raise
-
-
-async def process(
-    request: Request, db: DB, context: TranslationContext, mode: Mode,
-    language: str | None, text: str | None = None, media: Path | None = None,
-) -> TranslationOut:
-    user_id, preferred_language = context
-    result, error = await run_translation(
-        request.app.state.translation_service, mode, language or preferred_language,
-        request.app.state.settings.processing_timeout_seconds, text, media,
-    )
-    if user_id is not None:
-        await run_in_threadpool(save_result, db, user_id, result, text)
-    if error:
-        raise HTTPException(error.http_status, {
-            "message": error.message, "translation": result.model_dump(mode="json"),
-        })
-    return result
-
-
-def media_docs(formats: dict[str, str]) -> dict:
-    return {"requestBody": {"required": True, "content": {
-        mime: {"schema": {"type": "string", "format": "binary"}} for mime in formats
-    }}}
-
-
-@router.post("/translations/sign-to-text", response_model=TranslationOut,
-             dependencies=[Depends(translation_limit)], openapi_extra=media_docs(VIDEO_FORMATS))
-async def sign_to_text(request: Request, db: DB, context: TranslationContext, language: Language | None = None):
-    async with temporary_media(request, VIDEO_FORMATS) as path:
-        return await process(request, db, context, Mode.SIGN_TO_TEXT, language, media=path)
-
-
-@router.post("/translations/sign-to-speech", response_model=TranslationOut,
-             dependencies=[Depends(translation_limit)], openapi_extra=media_docs(VIDEO_FORMATS))
-async def sign_to_speech(request: Request, db: DB, context: TranslationContext, language: Language | None = None):
-    async with temporary_media(request, VIDEO_FORMATS) as path:
-        return await process(request, db, context, Mode.SIGN_TO_SPEECH, language, media=path)
-
-
-@router.post("/translations/speech-to-text", response_model=TranslationOut,
-             dependencies=[Depends(translation_limit)], openapi_extra=media_docs(AUDIO_FORMATS))
-async def speech_to_text(request: Request, db: DB, context: TranslationContext, language: Language | None = None):
-    async with temporary_media(request, AUDIO_FORMATS) as path:
-        return await process(request, db, context, Mode.SPEECH_TO_TEXT, language, media=path)
-
-
-@router.post("/translations/text-to-speech", response_model=TranslationOut, dependencies=[Depends(translation_limit)])
-async def text_to_speech(data: TextInput, request: Request, db: DB, context: TranslationContext):
-    return await process(request, db, context, Mode.TEXT_TO_SPEECH, data.language, text=data.text)
-
-
-@router.post("/translations/text-to-sign", response_model=TranslationOut, dependencies=[Depends(translation_limit)])
-async def text_to_sign(data: TextInput, request: Request, db: DB, context: TranslationContext):
-    return await process(request, db, context, Mode.TEXT_TO_SIGN, data.language, text=data.text)
 
 
 def owned_translation(db: DB, user: CurrentUser, translation_id: UUID) -> Translation:

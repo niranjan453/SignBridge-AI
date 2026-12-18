@@ -1,4 +1,5 @@
 "use client";
+import {login} from "@/components/api";
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,7 +13,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  const handleLogin = (e: FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
@@ -26,10 +27,11 @@ export default function LoginPage() {
       return;
     }
 
-    // Frontend demo login
-    localStorage.setItem("signbridge-user", email);
+    try {
 
-    router.push("/dashboard");
+      await login(email.trim(),password)
+      router.push("/dashboard")
+    } catch (err) {setError(err instanceof Error?err.message:"Unable to sign in")}
   };
 
   return (

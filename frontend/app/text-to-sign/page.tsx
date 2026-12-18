@@ -291,7 +291,7 @@ export default function TextToSign() {
         <h1 className="page-title">Text / Speech to Sign</h1>
 
         <p className="page-subtitle">
-          Enter a message or use voice input to prepare a visual sign sequence.
+          Text-to-sign translation is unavailable with this model. Voice input and text playback remain available.
         </p>
 
         <div className="grid grid-2" style={{ marginTop: 26 }}>
@@ -334,7 +334,7 @@ export default function TextToSign() {
               <button
                 className="btn btn-primary"
                 onClick={translateToSign}
-                disabled={!text.trim() || translating || listening}
+                disabled={true}
               >
                 {translating ? "Preparing..." : "Translate to Sign"}
               </button>
@@ -659,7 +659,7 @@ export default function TextToSign() {
           style={{ marginTop: 18, background: "#f8f9fc" }}
         >
           <strong style={{ fontSize: 13 }}>
-            Frontend demonstration
+            Translation unavailable
           </strong>
 
           <p

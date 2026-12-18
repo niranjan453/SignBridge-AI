@@ -1,4 +1,5 @@
 "use client";
+import {login,request} from "@/components/api";
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
@@ -12,7 +13,7 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleRegister = (e: FormEvent<HTMLFormElement>) => {
+  const handleRegister = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
@@ -41,21 +42,16 @@ export default function Register() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (password.length < 12) {
+      setError("Password must be at least 12 characters.");
       return;
     }
 
-    // Frontend demo registration
-    localStorage.setItem(
-      "signbridge-user",
-      JSON.stringify({
-        name: name.trim(),
-        email: email.trim(),
-      })
-    );
-
-    router.push("/dashboard");
+    try {
+      await request("/auth/register",{method:"POST",body:JSON.stringify({name:name.trim(),email:email.trim(),password})});
+      await login(email.trim(),password)
+      router.push("/dashboard")
+    } catch (err) {setError(err instanceof Error?err.message:"Unable to sign in")}
   };
 
   return (

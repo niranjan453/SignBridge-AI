@@ -1,6 +1,5 @@
 import logging
 from contextlib import asynccontextmanager
-from dataclasses import replace
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -13,65 +12,46 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 from starlette.requests import ClientDisconnect
 
-from app import auth, realtime, translations
-from app.adapters import TranslationService, mock_service
+from app import auth, spring, translations
+import asyncio
+from sqlalchemy import event
+from app.models import Base
 from app.body_limits import SmallBodyLimit
 from app.config import Settings, get_settings
 from app.errors import error_response
-from app.landmarks import load_landmarks
 from app.limits import RateLimiter
-from app.vision import ModelInput, VisionProcessor
 
 log = logging.getLogger("uvicorn.error")
 
 
-def create_app(settings: Settings | None = None, service: TranslationService | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     engine = create_engine(settings.database_url, pool_pre_ping=True, hide_parameters=True)
 
-    vision = VisionProcessor(
-        model_input=ModelInput(settings.cv_max_side, settings.cv_color, settings.cv_normalize,
-                               int(settings.cv_rotation)),
-        max_pixels=settings.cv_max_pixels, max_video_frames=settings.cv_video_max_frames,
-        max_video_seconds=settings.cv_video_max_seconds, max_video_samples=settings.cv_video_max_samples,
-        sample_fps=settings.cv_video_sample_fps, max_video_bytes=settings.media_max_bytes,
-    )
-
+    if engine.dialect.name=='sqlite':
+        @event.listens_for(engine,'connect')
+        def foreign_keys(conn,_):
+            conn.execute('PRAGMA foreign_keys=ON')
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        landmarks = None
-        if service is None and settings.mediapipe_model_path is not None:
-            landmarks = await run_in_threadpool(
-                load_landmarks, settings.mediapipe_model_path,
-                settings.mediapipe_detection_confidence, settings.mediapipe_presence_confidence,
-            )
-            app.state.translation_service = replace(
-                app.state.translation_service, vision=replace(vision, landmarks=landmarks),
-            )
-        log.info(
-            "signbridge_start environment=%s model_version=%s",
-            settings.app_env, app.state.translation_service.model_version,
-        )
+        Base.metadata.create_all(engine)
+        app.state.predict_lock=asyncio.Lock()
+        app.state.uploads=0
+        app.state.predictor=await run_in_threadpool(spring.load)
         try:
             yield
         finally:
-            try:
-                if landmarks is not None:
-                    await run_in_threadpool(landmarks.close)
-            finally:
-                engine.dispose()
+            await run_in_threadpool(app.state.predictor.close)
+            engine.dispose()
 
     app = FastAPI(title="SignBridge AI", version="1.0.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.sessions = sessionmaker(engine, expire_on_commit=False)
-    app.state.translation_service = service or mock_service(
-        settings.ai_model_version, settings.ai_model_name, settings.ai_context_timeout_seconds, vision,
-    )
     app.state.sign_sessions = set()
     app.state.limiter = RateLimiter()
     app.include_router(auth.router, prefix="/api/v1", tags=["accounts"])
     app.include_router(translations.router, prefix="/api/v1")
-    app.include_router(realtime.router, prefix="/api/v1")
+    app.include_router(spring.router, prefix="/api/v1")
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
@@ -106,7 +86,7 @@ def create_app(settings: Settings | None = None, service: TranslationService | N
     def readiness():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1 FROM users WHERE 1 = 0"))
-        return {"status": "ready", "database": "ok"}
+        return {"status":"ready","database":"ok",**spring.info(app.state)}
 
     app.add_middleware(SmallBodyLimit)
     app.add_middleware(
