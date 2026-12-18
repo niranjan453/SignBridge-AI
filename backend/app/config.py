@@ -39,6 +39,14 @@ class Settings(BaseSettings):
     login_attempts_per_minute: int = Field(10, ge=1)
     translations_per_minute: int = Field(30, ge=1)
 
+    @field_validator("database_url")
+    @classmethod
+    def postgres_driver(cls, url: str) -> str:
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
+
     @model_validator(mode="after")
     def validate_vision_memory(self) -> "Settings":
         bytes_per_pixel = 12 if self.cv_normalize else 3

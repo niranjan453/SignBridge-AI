@@ -5,6 +5,7 @@
 !backend/migrations/**
 !backend/alembic.ini
 !backend/requirements.txt
+!backend/requirements-render.txt
 !ml/
 !ml/**
 **/__pycache__/

@@ -2,7 +2,8 @@ from vision import *
 from net import *
 from greeting import Router
 import time,threading,hashlib
-torch.set_num_threads(3)
+import os
+torch.set_num_threads(int(os.getenv("INFERENCE_THREADS", "3")))
 class Predictor:
  def __init__(self,device=None):
   self.device=device or ('cuda' if torch.cuda.is_available() else 'cpu')

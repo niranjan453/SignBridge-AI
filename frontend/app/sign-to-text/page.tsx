@@ -64,7 +64,7 @@ export default function SignToText(){
    stream.getVideoTracks()[0].onended=()=>{if(id===generation.current){stop();setError('Camera disconnected.')}}
    const v=video.current!;v.srcObject=stream;await v.play()
    if(id!==generation.current)return
-   const ws=new WebSocket(api.replace('http:','ws:')+'/ws/sign-recognition');socket.current=ws
+   const ws=new WebSocket(api.replace(/^http/, 'ws')+'/ws/sign-recognition');socket.current=ws
    const c=document.createElement('canvas');c.width=480;c.height=Math.min(1280,Math.round(480*v.videoHeight/v.videoWidth))
    const ctx=c.getContext('2d')!
    let credit=0,encoding=false

@@ -37,7 +37,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         Base.metadata.create_all(engine)
         app.state.predict_lock=asyncio.Lock()
         app.state.uploads=0
+        import time
+        started = time.monotonic()
         app.state.predictor=await run_in_threadpool(spring.load)
+        log.info("Model ready device=%s seconds=%.3f", app.state.predictor.device, time.monotonic()-started)
         try:
             yield
         finally:
