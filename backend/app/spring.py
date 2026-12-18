@@ -1,5 +1,13 @@
 """SpringBridge runtime, one serialized detector shared by independent sessions."""
-import asyncio, tempfile, time
+import asyncio, tempfile, time, logging, os
+
+def usage(event, started, cpu):
+    if os.getenv("RENDER") == "true":
+        import resource
+        logging.getLogger("uvicorn.error").info(
+            "%s wall=%.3fs CPU=%.3fs peakRSS=%.1fMiB",
+            event, time.monotonic()-started, time.process_time()-cpu,
+            resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024)
 from collections import deque
 from pathlib import Path
 from uuid import uuid4
@@ -19,7 +27,10 @@ MAX=100*1024**2
 def load():
     (ROOT/"temp/uploads").mkdir(parents=True,exist_ok=True)
     from inference import Predictor
-    return Predictor()
+    started,cpu = time.monotonic(),time.process_time()
+    model = Predictor()
+    usage("startup",started,cpu)
+    return model
 
 def info(state):
     p=state.predictor
@@ -40,7 +51,9 @@ def record(db,user,result):
 
 async def predict(state,source,live=False):
     async with state.predict_lock:
+        started,cpu = time.monotonic(),time.process_time()
         r=await run_in_threadpool(state.predictor.predict,source,live)
+        usage("live" if live else "upload",started,cpu)
     r.pop('error',None)
     return dict(r,id=uuid4(),mode=Mode.SIGN_TO_TEXT,is_mock=False,model_name=r['model'],
         model_version='SpringBridge-1+greetings',timestamp=datetime.now(timezone.utc),
@@ -67,7 +80,10 @@ async def upload(request:Request,db:DB,user:OptionalUser):
             if result['status']=='invalid_video':raise HTTPException(422,'Invalid or incomplete video')
             record(db,user,result)
             return result
-    finally:state.uploads-=1
+    finally:
+        state.uploads-=1
+        if not state.uploads and os.getenv("RENDER")=="true":
+            logging.getLogger("uvicorn.error").info("Cleanup temp_dirs=%d",len(list((ROOT/"temp/uploads").iterdir())))
 
 @router.post('/translations/{mode}')
 async def unsupported(mode:str):
@@ -108,7 +124,7 @@ async def live(socket:WebSocket):
             if not data or len(data)>524288:raise ValueError()
             frames.append(data)
             if len(frames)<24:continue
-            batch=[jpeg(b) for b in frames]
+            batch=map(jpeg,tuple(frames))
             result=await predict(state,batch,True)
             del batch
             for _ in range(5):frames.popleft()

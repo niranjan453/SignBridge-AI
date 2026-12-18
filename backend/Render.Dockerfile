@@ -13,7 +13,8 @@ COPY backend/migrations /app/backend/migrations
 COPY backend/alembic.ini /app/backend/alembic.ini
 COPY ml /app/ml
 WORKDIR /app/ml
-RUN python prepare_pose.py && useradd --create-home spring && mkdir -p /app/temp/uploads && chown -R spring /app/temp
+ENV PALM_CACHE=/app/palm.npz
+RUN python freeze_palm.py && python prepare_pose.py && useradd --create-home spring && mkdir -p /app/temp/uploads && chown -R spring /app/temp
 USER spring
 RUN python -c "from inference import Predictor; p=Predictor('cpu'); p.close()"
 CMD ["sh","-c","alembic -c ../backend/alembic.ini upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --ws websockets --ws-max-size 524288 --ws-max-queue 2 --no-access-log"]

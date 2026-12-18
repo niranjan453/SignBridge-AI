@@ -1,5 +1,5 @@
 from pathlib import Path
-import torch,hashlib,joblib
+import torch,hashlib,os
 from palm import geometry
 from net import Net
 G=Path('greetings')
@@ -11,7 +11,13 @@ class Router:
   c=torch.load(path,map_location='cpu',weights_only=True)
   pose=G/'pose.joblib'
   if hashlib.sha256(pose.read_bytes()).hexdigest()!=(G/'pose.sha256').read_text().strip():raise ValueError('Palm checkpoint integrity')
-  self.palm,self.palm_threshold=joblib.load(pose)
+  if os.getenv('PALM_CACHE'):
+   from freeze_palm import Forest
+   self.palm=Forest(os.environ['PALM_CACHE'],hashlib.sha256(pose.read_bytes()).hexdigest())
+   self.palm_threshold=self.palm.cutoff
+  else:
+   import joblib
+   self.palm,self.palm_threshold=joblib.load(pose)
   self.ms=[];self.device=device;self.threshold=c['threshold']
   self.mean=c['mean'].to(device);self.std=c['std'].to(device)
   for state in c['states']:
